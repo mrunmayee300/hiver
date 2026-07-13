@@ -1,0 +1,17 @@
+services:
+  email-ai:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - EMBEDDING_DEVICE=cpu
+      - ALLOW_OFFLINE_MODE=true
+    volumes:
+      - ./dataset:/app/dataset
+      - ./embeddings/store:/app/embeddings/store
+      - ./reports:/app/reports
+      - ./cache:/app/cache
+      - ./logs:/app/logs
+    restart: unless-stopped

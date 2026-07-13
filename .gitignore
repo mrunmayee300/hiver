@@ -1,0 +1,16 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+cache/
+logs/
+*.log
+.ipynb_checkpoints/
+embeddings/store/
+reports/*/
+!reports/.gitkeep
+.DS_Store

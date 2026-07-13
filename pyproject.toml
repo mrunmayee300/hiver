@@ -1,0 +1,13 @@
+[project]
+name = "email-ai"
+version = "1.0.0"
+description = "RAG email suggested responses with hybrid accuracy evaluation"
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+filterwarnings = [
+  "ignore::DeprecationWarning",
+]
