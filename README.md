@@ -20,6 +20,8 @@ Production-quality **RAG-grounded email reply generation** with a research-grade
 
 ---
 
+
+
 ## Architecture
 
 ```text
@@ -58,6 +60,8 @@ Production-quality **RAG-grounded email reply generation** with a research-grade
                     └─────────────────────────────────────────────┘
 ```
 
+
+
 ### Pipeline Diagram
 
 ```mermaid
@@ -77,7 +81,11 @@ flowchart LR
   J --> K[Score + Explanation + Reports]
 ```
 
+
+
 ---
+
+
 
 ## Why RAG?
 
@@ -101,19 +109,23 @@ Optional backend: **Instructor embeddings** (`embeddings/instructor_embedder.py`
 
 ## Why This Metric Mix?
 
-| Metric | Role | Limitation |
-|--------|------|------------|
-| BERTScore / Embedding Cosine | Semantic closeness to reference | Can reward fluent but incomplete replies |
-| BLEU / ROUGE-L | Lexical overlap baselines | Punish valid paraphrases |
-| LLM Judge (intent/tone/coverage/hallucination) | Task-level quality | Judge bias / cost / non-determinism |
-| Completeness heuristic | Question coverage | Keyword brittle |
-| Retrieval quality | Context usefulness | High similarity ≠ helpful reply |
-| Safety | Toxicity / secret leakage | Pattern-based, not full red-teaming |
-| Grammar / Readability / Length | Form quality | Weak proxies for correctness |
+
+| Metric                                         | Role                            | Limitation                               |
+| ---------------------------------------------- | ------------------------------- | ---------------------------------------- |
+| BERTScore / Embedding Cosine                   | Semantic closeness to reference | Can reward fluent but incomplete replies |
+| BLEU / ROUGE-L                                 | Lexical overlap baselines       | Punish valid paraphrases                 |
+| LLM Judge (intent/tone/coverage/hallucination) | Task-level quality              | Judge bias / cost / non-determinism      |
+| Completeness heuristic                         | Question coverage               | Keyword brittle                          |
+| Retrieval quality                              | Context usefulness              | High similarity ≠ helpful reply          |
+| Safety                                         | Toxicity / secret leakage       | Pattern-based, not full red-teaming      |
+| Grammar / Readability / Length                 | Form quality                    | Weak proxies for correctness             |
+
 
 **Weighted final score** balances semantic fidelity with task success — lexical metrics are intentionally low weight (2.5% each).
 
 ---
+
+
 
 ## Project Layout
 
@@ -135,12 +147,18 @@ email-ai/
 
 ---
 
+
+
 ## Installation
+
+
 
 ### Prerequisites
 
 - Python **3.12** (via `uv` recommended)
 - OpenAI API key (optional for offline demo)
+
+
 
 ### Setup with uv
 
@@ -167,6 +185,8 @@ OPENAI_JUDGE_MODEL=gpt-4o-mini
 EMBEDDING_MODEL=BAAI/bge-large-en-v1.5
 ```
 
+
+
 ### Bootstrap
 
 ```bash
@@ -180,6 +200,8 @@ This generates `dataset/emails.csv` (if missing) and builds the FAISS index unde
 ```bash
 python app.py --demo
 ```
+
+
 
 ### API Server
 
@@ -198,13 +220,19 @@ docker compose up --build
 
 ---
 
+
+
 ## API Usage
+
+
 
 ### `GET /health`
 
 ```bash
 curl http://127.0.0.1:8000/health
 ```
+
+
 
 ### `POST /generate`
 
@@ -226,20 +254,24 @@ curl -X POST http://127.0.0.1:8000/evaluate ^
 
 ---
 
+
+
 ## Evaluation Weights
 
-| Component | Weight |
-|-----------|--------|
-| Semantic Similarity | 25% |
-| Intent Preservation | 20% |
-| Completeness | 15% |
-| Tone Matching | 10% |
-| Hallucination (higher = fewer inventions) | 10% |
-| Grammar | 5% |
-| Readability | 5% |
-| Retrieval Quality | 5% |
-| BLEU | 2.5% |
-| ROUGE-L | 2.5% |
+
+| Component                                 | Weight |
+| ----------------------------------------- | ------ |
+| Semantic Similarity                       | 25%    |
+| Intent Preservation                       | 20%    |
+| Completeness                              | 15%    |
+| Tone Matching                             | 10%    |
+| Hallucination (higher = fewer inventions) | 10%    |
+| Grammar                                   | 5%     |
+| Readability                               | 5%     |
+| Retrieval Quality                         | 5%     |
+| BLEU                                      | 2.5%   |
+| ROUGE-L                                   | 2.5%   |
+
 
 Safety is enforced as a **hard gate** (very unsafe replies are capped).
 
@@ -259,6 +291,8 @@ Safety is enforced as a **hard gate** (very unsafe replies are capped).
 
 ---
 
+
+
 ## Validation (200 held-out emails)
 
 ```bash
@@ -273,6 +307,8 @@ Artifacts land in `reports/<timestamp>/`:
 - `summary.json`
 - Histograms, box plots, radar chart, scatter, category bars, difficulty heatmap
 - `reports/latest_dashboard.html` (Plotly)
+
+
 
 ### Example Output (shape)
 
@@ -294,6 +330,8 @@ Artifacts land in `reports/<timestamp>/`:
 
 ---
 
+
+
 ## Tests
 
 ```bash
@@ -304,6 +342,8 @@ pytest -q
 Coverage includes dataset, FAISS/RAG, hybrid evaluation, and API endpoints.
 
 ---
+
+
 
 ## Experiments Notebook
 
@@ -318,28 +358,7 @@ Compares:
 
 ---
 
-## Screenshots / Plots
 
-After validation, open:
 
-- `reports/<run>/accuracy_distribution.png`
-- `reports/<run>/metric_radar.png`
-- `reports/<run>/retrieval_vs_accuracy.png`
-- `reports/latest_dashboard.html`
 
----
 
-## Future Improvements
-
-- Preference / reward model trained on human pairwise judgments
-- Active learning loop for hard / ambiguous emails
-- Multi-turn thread awareness
-- Calibrated judge ensembles (multiple models + majority vote)
-- Online A/B with human acceptance rate as north-star metric
-- PII redaction before retrieval indexing
-
----
-
-## License
-
-MIT (portfolio / interview project template).
